@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 South Asia Business Day Buyer Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .spin { display: inline-block; animation: spSpin 0.9s linear infinite; }
+    @keyframes spSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .metric-chip input:checked + span {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+  <!-- Header -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center font-bold text-sm flex-shrink-0">SA</div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight">2027 South Asia Business Day Buyer Dashboard</h1>
+          <p class="text-xs text-slate-400">Buyer Recruitment, Approval &amp; Logistics Tracker (Google Sheets CSV)</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="syncMeta" class="text-xs text-slate-300 bg-slate-800 px-3 py-1.5 rounded-full">Not synced yet</span>
+        <button type="button" onclick="loadData()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg inline-flex items-center gap-1.5 transition">
+          <span id="syncIcon">↻</span> Sync Now
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-5 space-y-6">
+    <!-- Update Notice -->
+    <div class="rounded-xl bg-amber-50 border border-amber-300 px-4 py-3 text-xs text-amber-950 leading-relaxed">
+      <span class="font-bold">Update Notice:</span> This page loads the latest buyer list automatically. If you see outdated or cancelled entries from a previous visit, press <span class="font-semibold">Ctrl + Shift + R</span> (<span class="font-semibold">Cmd + Shift + R</span> on Mac) on desktop; on mobile or in-app browsers, open in an Incognito/Private window or clear this site's data in browser settings (opening in an external browser is recommended if viewing inside an embedded app).
+    </div>
+
+    <div id="statusBanner" class="hidden rounded-xl px-4 py-2.5 text-xs border bg-rose-50 border-rose-300 text-rose-900"></div>
+
+    <!-- Section 1: KPI Dashboard -->
+    <section aria-label="KPI Summary">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Total Invited Buyers</div>
+          <div id="kpiTotal" class="text-3xl font-bold text-slate-900 mt-1">0</div>
+          <div id="kpiTargetNote" class="text-xs text-slate-500 mt-1">Target: 72</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-amber-200 shadow-sm">
+          <div class="text-xs font-semibold text-amber-700">Undone with Approval</div>
+          <div id="kpiUndone" class="text-3xl font-bold text-amber-600 mt-1">0</div>
+          <div class="text-xs text-slate-500 mt-1">Confirmed &lt; 5</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-sm">
+          <div class="text-xs font-semibold text-emerald-700">Able to Book a Ticket</div>
+          <div id="kpiAbleTicket" class="text-3xl font-bold text-emerald-700 mt-1">0</div>
+          <div class="text-xs text-slate-500 mt-1">Confirmed &ge; 5</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-blue-200 shadow-sm">
+          <div class="text-xs font-semibold text-blue-700">Room Booked</div>
+          <div id="kpiRoomBooked" class="text-3xl font-bold text-blue-800 mt-1">0</div>
+          <div class="text-xs text-slate-500 mt-1">Accommodation confirmed</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-rose-200 shadow-sm col-span-2 sm:col-span-1">
+          <div class="text-xs font-semibold text-rose-700">Canceled</div>
+          <div id="kpiCanceled" class="text-3xl font-bold text-rose-600 mt-1">0</div>
+          <div class="text-xs text-slate-500 mt-1">Status: Canceled</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Buyer List with Per-Column Filters -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Buyer List</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Each row is one buyer. Red company names indicate <span class="text-rose-600 font-semibold">Meetings Confirmed &lt; 5</span> (non-canceled).
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="filteredCount" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full">0 buyers</span>
+          <button type="button" onclick="clearTableFilters()" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50">
+            Clear Column Filters
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-[65vh] border border-slate-200 rounded-xl">
+        <table class="w-full text-sm text-left border-separate border-spacing-0 min-w-[1260px]">
+          <thead>
+            <!-- Column Headers -->
+            <tr class="bg-slate-100 text-slate-800 text-xs">
+              <th class="sticky top-0 z-20 bg-slate-100 py-3 px-3 border-b border-slate-300 font-bold whitespace-nowrap">Buyer Company Name</th>
+              <th class="sticky top-0 z-20 bg-slate-100 py-3 px-3 border-b border-slate-300 font-bold whitespace-nowrap text-center">Status</th>
+              <th class="sticky top-0 z-20 bg-slate-100 py-3 px-3 border-b border-slate-300 font-bold whitespace-nowrap">Invited by</th>
+              <th class="sticky top-0 z-20 bg-slate-100 py-3 px-3 border-b border-slate-300 font-bold whitespace-nowrap text-right">Meetings Confirmed</th>
+              <th class="sticky top-0 z-20 bg-slate-100 py-3 px-3 border-b border-slate-300 font-bold whitespace-nowrap text-right">Meetings Unconfirmed</th>
+              <th class="sticky top-0 z-20 bg-slate-100 py-3 px-3 border-b border-slate-300 font-bold whitespace-nowrap text-right">Meetings Rejected</th>
+              <th class="sticky top-0 z-20 bg-slate-100 py-3 px-3 border-b border-slate-300 font-bold whitespace-nowrap text-center">Seminar Buyer</th>
+              <th class="sticky top-0 z-20 bg-slate-100 py-3 px-3 border-b border-slate-300 font-bold whitespace-nowrap text-center">Flight Booked</th>
+              <th class="sticky top-0 z-20 bg-slate-100 py-3 px-3 border-b border-slate-300 font-bold whitespace-nowrap text-center">Accommodation Confirmed</th>
+              <th class="sticky top-0 z-20 bg-slate-100 py-3 px-3 border-b border-slate-300 font-bold whitespace-nowrap text-center">Online Meeting Link</th>
+            </tr>
+            <!-- Per-Column Filter Row -->
+            <tr class="bg-slate-50 text-xs">
+              <th class="sticky top-[41px] z-10 bg-slate-50 p-2 border-b border-slate-200">
+                <input id="colFilterCompany" type="text" oninput="renderTable()" placeholder="Filter company..." class="w-full border border-slate-300 rounded px-2 py-1 text-xs bg-white font-normal" />
+              </th>
+              <th class="sticky top-[41px] z-10 bg-slate-50 p-2 border-b border-slate-200">
+                <select id="colFilterStatus" onchange="renderTable()" class="w-full border border-slate-300 rounded px-1.5 py-1 text-xs bg-white font-normal">
+                  <option value="">All</option>
+                  <option value="On-site">On-site</option>
+                  <option value="Online">Online</option>
+                  <option value="Canceled">Canceled</option>
+                </select>
+              </th>
+              <th class="sticky top-[41px] z-10 bg-slate-50 p-2 border-b border-slate-200">
+                <select id="colFilterOffice" onchange="renderTable()" class="w-full border border-slate-300 rounded px-1.5 py-1 text-xs bg-white font-normal">
+                  <option value="">All Offices</option>
+                  <option value="TWTC New Delhi">TWTC New Delhi</option>
+                  <option value="TWTC Mumbai">TWTC Mumbai</option>
+                  <option value="TWTC Chennai">TWTC Chennai</option>
+                  <option value="TTC Dhaka">TTC Dhaka</option>
+                  <option value="TTC Tehran">TTC Tehran</option>
+                </select>
+              </th>
+              <th class="sticky top-[41px] z-10 bg-slate-50 p-2 border-b border-slate-200">
+                <select id="colFilterConfirmed" onchange="renderTable()" class="w-full border border-slate-300 rounded px-1.5 py-1 text-xs bg-white font-normal">
+                  <option value="">All</option>
+                  <option value="lt5">&lt; 5 (Undone)</option>
+                  <option value="gte5">&ge; 5 (Eligible)</option>
+                </select>
+              </th>
+              <th class="sticky top-[41px] z-10 bg-slate-50 p-2 border-b border-slate-200">
+                <select id="colFilterUnconfirmed" onchange="renderTable()" class="w-full border border-slate-300 rounded px-1.5 py-1 text-xs bg-white font-normal">
+                  <option value="">All</option>
+                  <option value="gt0">&gt; 0</option>
+                  <option value="eq0">0</option>
+                </select>
+              </th>
+              <th class="sticky top-[41px] z-10 bg-slate-50 p-2 border-b border-slate-200">
+                <select id="colFilterRejected" onchange="renderTable()" class="w-full border border-slate-300 rounded px-1.5 py-1 text-xs bg-white font-normal">
+                  <option value="">All</option>
+                  <option value="gt0">&gt; 0</option>
+                  <option value="eq0">0</option>
+                </select>
+              </th>
+              <th class="sticky top-[41px] z-10 bg-slate-50 p-2 border-b border-slate-200">
+                <select id="colFilterSeminar" onchange="renderTable()" class="w-full border border-slate-300 rounded px-1.5 py-1 text-xs bg-white font-normal">
+                  <option value="">All</option>
+                  <option value="yes">Checked</option>
+                  <option value="no">Unchecked</option>
+                </select>
+              </th>
+              <th class="sticky top-[41px] z-10 bg-slate-50 p-2 border-b border-slate-200">
+                <select id="colFilterFlight" onchange="renderTable()" class="w-full border border-slate-300 rounded px-1.5 py-1 text-xs bg-white font-normal">
+                  <option value="">All</option>
+                  <option value="yes">Checked</option>
+                  <option value="no">Unchecked</option>
+                </select>
+              </th>
+              <th class="sticky top-[41px] z-10 bg-slate-50 p-2 border-b border-slate-200">
+                <select id="colFilterRoom" onchange="renderTable()" class="w-full border border-slate-300 rounded px-1.5 py-1 text-xs bg-white font-normal">
+                  <option value="">All</option>
+                  <option value="yes">Checked</option>
+                  <option value="no">Unchecked</option>
+                </select>
+              </th>
+              <th class="sticky top-[41px] z-10 bg-slate-50 p-2 border-b border-slate-200">
+                <select id="colFilterLink" onchange="renderTable()" class="w-full border border-slate-300 rounded px-1.5 py-1 text-xs bg-white font-normal">
+                  <option value="">All</option>
+                  <option value="has">Has Link</option>
+                  <option value="none">No Link</option>
+                </select>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="buyerTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 3: Statistics by Overseas Office -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Statistics by Overseas Office</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Select an office first, then check one or more metrics to calculate.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="statsOfficeSelect" class="text-xs font-semibold text-slate-600">Invited by:</label>
+          <select id="statsOfficeSelect" onchange="renderOfficeStats()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white">
+            <option value="ALL">All Offices (Target: 72)</option>
+            <option value="TWTC New Delhi">TWTC New Delhi (Target: 21)</option>
+            <option value="TWTC Mumbai">TWTC Mumbai (Target: 19)</option>
+            <option value="TWTC Chennai">TWTC Chennai (Target: 18)</option>
+            <option value="TTC Dhaka">TTC Dhaka (Target: 7)</option>
+            <option value="TTC Tehran">TTC Tehran (Target: 5)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Multi-select Metric Checkboxes -->
+      <div id="metricCheckboxes" class="flex flex-wrap gap-2">
+        <label class="metric-chip inline-flex items-center cursor-pointer select-none">
+          <input type="checkbox" value="status" class="sr-only" checked onchange="renderOfficeStats()" />
+          <span class="px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-300 bg-white text-slate-700 transition">Status</span>
+        </label>
+        <label class="metric-chip inline-flex items-center cursor-pointer select-none">
+          <input type="checkbox" value="undone" class="sr-only" checked onchange="renderOfficeStats()" />
+          <span class="px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-300 bg-white text-slate-700 transition">Undone with Approval (&lt; 5)</span>
+        </label>
+        <label class="metric-chip inline-flex items-center cursor-pointer select-none">
+          <input type="checkbox" value="ableTicket" class="sr-only" checked onchange="renderOfficeStats()" />
+          <span class="px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-300 bg-white text-slate-700 transition">Able to Book a Ticket (&ge; 5)</span>
+        </label>
+        <label class="metric-chip inline-flex items-center cursor-pointer select-none">
+          <input type="checkbox" value="flightBooked" class="sr-only" checked onchange="renderOfficeStats()" />
+          <span class="px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-300 bg-white text-slate-700 transition">Flight Booked</span>
+        </label>
+        <label class="metric-chip inline-flex items-center cursor-pointer select-none">
+          <input type="checkbox" value="roomBooked" class="sr-only" checked onchange="renderOfficeStats()" />
+          <span class="px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-300 bg-white text-slate-700 transition">Room Booked</span>
+        </label>
+      </div>
+
+      <!-- Office Breakdown Table -->
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-sm text-left border-collapse min-w-[780px]">
+          <thead id="statsHead" class="bg-slate-50 text-slate-700 border-b border-slate-200 text-xs"></thead>
+          <tbody id="statsBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Replace with your published Google Sheet CSV URL when ready
+    const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/REPLACE_WITH_YOUR_PUBLISHED_CSV_URL/pub?gid=0&single=true&output=csv";
+
+    const OFFICE_TARGETS = {
+      "TWTC New Delhi": 21,
+      "TWTC Mumbai": 19,
+      "TWTC Chennai": 18,
+      "TTC Dhaka": 7,
+      "TTC Tehran": 5
+    };
+
+    let records = [];
+    let isSyncing = false;
+
+    const norm = (s) => String(s || "").toLowerCase().replace(/[\s ]+/g, "").replace(/[.,()（）\-_/&]/g, "");
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const toNum = (v) => {
+      const n = Number(String(v || "").replace(/[^\d.-]/g, ""));
+      return Number.isFinite(n) ? n : 0;
+    };
+    const isChecked = (v) => /^(yes|y|true|1|checked|ok|confirmed|是|已確認|v|✓|✔)$/i.test(String(v || "").trim());
+
+    const safeHttpUrl = (raw) => {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      const candidate = /^https?:\/\//i.test(s) ? s : (/^[\w.-]+\.[a-z]{2,}(\/.*)?$/i.test(s) ? `https://${s}` : "");
+      try {
+        const u = new URL(candidate);
+        return (u.protocol === "http:" || u.protocol === "https:") ? u.href : "";
+      } catch (_) {
+        return "";
+      }
+    };
+
+    function normalizeOffice(raw) {
+      const n = norm(raw);
+      if (n.includes("delhi")) return "TWTC New Delhi";
+      if (n.includes("mumbai")) return "TWTC Mumbai";
+      if (n.includes("chennai")) return "TWTC Chennai";
+      if (n.includes("dhaka")) return "TTC Dhaka";
+      if (n.includes("tehran")) return "TTC Tehran";
+      return String(raw || "").trim() || "Unassigned";
+    }
+
+    function normalizeStatus(raw) {
+      const s = String(raw || "").trim();
+      if (/cancel/i.test(s)) return "Canceled";
+      if (/online|virtual/i.test(s)) return "Online";
+      if (/on[\s-]?site|in[\s-]?person/i.test(s)) return "On-site";
+      return s || "On-site";
+    }
+
+    function parseCSV(text) {
+      const clean = String(text || "").replace(/^\uFEFF/, "");
+      const rows = []; let row = [], cur = "", inQ = false;
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i], nx = clean[i + 1];
+        if (inQ) {
+          if (ch === '"' && nx === '"') { cur += '"'; i++; }
+          else if (ch === '"') inQ = false;
+          else cur += ch;
+        } else {
+          if (ch === '"') inQ = true;
+          else if (ch === ",") { row.push(cur); cur = ""; }
+          else if (ch === "\r" && nx === "\n") { row.push(cur); rows.push(row); row = []; cur = ""; i++; }
+          else if (ch === "\n" || ch === "\r") { row.push(cur); rows.push(row); row = []; cur = ""; }
+          else cur += ch;
+        }
+      }
+      if (cur.length > 0 || row.length > 0) { row.push(cur); rows.push(row); }
+      return rows.filter(r => r.some(c => String(c || "").trim() !== ""));
+    }
+
+    function mapRows(rows) {
+      if (!rows || rows.length < 2) return [];
+      const headers = rows[0].map(h => norm(h));
+      const findCol = (aliases, fallback = -1) => {
+        for (let i = 0; i < headers.length; i++) {
+          if (aliases.some(a => headers[i].includes(norm(a)))) return i;
+        }
+        return fallback;
+      };
+
+      const col = {
+        company:       findCol(["buyercompanyname", "companyname", "company"], 0),
+        status:        findCol(["status", "buyerstatus"], 1),
+        office:        findCol(["invitedby", "office"], 2),
+        confirmed:     findCol(["meetingsconfirmed", "confirmed"], 3),
+        unconfirmed:   findCol(["meetingsunconfirmed", "unconfirmed"], 4),
+        rejected:      findCol(["meetingsrejected", "rejected"], 5),
+        seminar:       findCol(["seminarbuyer", "seminar"], 6),
+        flightBooked:  findCol(["flightbooked", "flight"], 7),
+        roomBooked:    findCol(["accommodationconfirmed", "roombooked", "accommodation"], 8),
+        onlineLink:    findCol(["onlinemeetinglink", "onlinelink", "meetinglink"], 9)
+      };
+
+      const out = [];
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        const company = String(r[col.company] || "").trim();
+        if (!company) continue;
+
+        const status = normalizeStatus(col.status >= 0 ? r[col.status] : "");
+        const office = normalizeOffice(col.office >= 0 ? r[col.office] : "");
+        const confirmed = col.confirmed >= 0 ? toNum(r[col.confirmed]) : 0;
+        const unconfirmed = col.unconfirmed >= 0 ? toNum(r[col.unconfirmed]) : 0;
+        const rejected = col.rejected >= 0 ? toNum(r[col.rejected]) : 0;
+        const seminar = col.seminar >= 0 ? isChecked(r[col.seminar]) : false;
+        const flightBooked = col.flightBooked >= 0 ? isChecked(r[col.flightBooked]) : false;
+        const roomBooked = col.roomBooked >= 0 ? isChecked(r[col.roomBooked]) : false;
+        const onlineLink = col.onlineLink >= 0 ? String(r[col.onlineLink] || "").trim() : "";
+
+        const isCanceled = status === "Canceled";
+        const isUndone = !isCanceled && confirmed < 5;
+        const isAbleTicket = !isCanceled && confirmed >= 5;
+
+        out.push({
+          company, status, office, confirmed, unconfirmed, rejected,
+          seminar, flightBooked, roomBooked, onlineLink,
+          isCanceled, isUndone, isAbleTicket
+        });
+      }
+      return out;
+    }
+
+    function renderKPIs() {
+      const total = records.length;
+      const canceled = records.filter(r => r.isCanceled).length;
+      const undone = records.filter(r => r.isUndone).length;
+      const ableTicket = records.filter(r => r.isAbleTicket).length;
+      const roomBooked = records.filter(r => !r.isCanceled && r.roomBooked).length;
+      const totalTarget = Object.values(OFFICE_TARGETS).reduce((a, b) => a + b, 0);
+
+      document.getElementById("kpiTotal").textContent = total;
+      document.getElementById("kpiTargetNote").textContent = `Target: ${totalTarget}`;
+      document.getElementById("kpiUndone").textContent = undone;
+      document.getElementById("kpiAbleTicket").textContent = ableTicket;
+      document.getElementById("kpiRoomBooked").textContent = roomBooked;
+      document.getElementById("kpiCanceled").textContent = canceled;
+    }
+
+    function clearTableFilters() {
+      document.getElementById("colFilterCompany").value = "";
+      document.getElementById("colFilterStatus").value = "";
+      document.getElementById("colFilterOffice").value = "";
+      document.getElementById("colFilterConfirmed").value = "";
+      document.getElementById("colFilterUnconfirmed").value = "";
+      document.getElementById("colFilterRejected").value = "";
+      document.getElementById("colFilterSeminar").value = "";
+      document.getElementById("colFilterFlight").value = "";
+      document.getElementById("colFilterRoom").value = "";
+      document.getElementById("colFilterLink").value = "";
+      renderTable();
+    }
+
+    function renderTable() {
+      const fCompany = (document.getElementById("colFilterCompany").value || "").trim().toLowerCase();
+      const fStatus = document.getElementById("colFilterStatus").value;
+      const fOffice = document.getElementById("colFilterOffice").value;
+      const fConf = document.getElementById("colFilterConfirmed").value;
+      const fUnconf = document.getElementById("colFilterUnconfirmed").value;
+      const fRej = document.getElementById("colFilterRejected").value;
+      const fSem = document.getElementById("colFilterSeminar").value;
+      const fFlight = document.getElementById("colFilterFlight").value;
+      const fRoom = document.getElementById("colFilterRoom").value;
+      const fLink = document.getElementById("colFilterLink").value;
+
+      const filtered = records.filter(r => {
+        if (fCompany && !r.company.toLowerCase().includes(fCompany)) return false;
+        if (fStatus && r.status !== fStatus) return false;
+        if (fOffice && r.office !== fOffice) return false;
+        if (fConf === "lt5" && !(r.confirmed < 5)) return false;
+        if (fConf === "gte5" && !(r.confirmed >= 5)) return false;
+        if (fUnconf === "gt0" && !(r.unconfirmed > 0)) return false;
+        if (fUnconf === "eq0" && r.unconfirmed !== 0) return false;
+        if (fRej === "gt0" && !(r.rejected > 0)) return false;
+        if (fRej === "eq0" && r.rejected !== 0) return false;
+        if (fSem === "yes" && !r.seminar) return false;
+        if (fSem === "no" && r.seminar) return false;
+        if (fFlight === "yes" && !r.flightBooked) return false;
+        if (fFlight === "no" && r.flightBooked) return false;
+        if (fRoom === "yes" && !r.roomBooked) return false;
+        if (fRoom === "no" && r.roomBooked) return false;
+        const safeUrl = safeHttpUrl(r.onlineLink);
+        if (fLink === "has" && !safeUrl) return false;
+        if (fLink === "none" && safeUrl) return false;
+        return true;
+      });
+
+      document.getElementById("filteredCount").textContent = `${filtered.length} buyers`;
+
+      const tbody = document.getElementById("buyerTableBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-10 text-center text-slate-400">No matching buyers found.</td></tr>`;
+        return;
+      }
+
+      const badgeCheck = (ok) => ok
+        ? `<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Yes</span>`
+        : `<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500">No</span>`;
+
+      tbody.innerHTML = filtered.map(r => {
+        const companyClass = r.isCanceled
+          ? "line-through text-slate-400"
+          : (r.confirmed < 5 ? "text-rose-600 font-bold" : "text-slate-900 font-semibold");
+
+        const statusClass = r.status === "Canceled"
+          ? "bg-rose-100 text-rose-800"
+          : (r.status === "Online" ? "bg-indigo-100 text-indigo-800" : "bg-sky-100 text-sky-800");
+
+        const safeUrl = safeHttpUrl(r.onlineLink);
+        const linkCell = safeUrl
+          ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100">Join ↗</a>`
+          : `<span class="text-slate-400">—</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-2.5 px-3 ${companyClass} min-w-[220px]">${esc(r.company)}</td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap"><span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold ${statusClass}">${esc(r.status)}</span></td>
+            <td class="py-2.5 px-3 whitespace-nowrap">${esc(r.office)}</td>
+            <td class="py-2.5 px-3 text-right font-mono font-semibold ${r.confirmed < 5 && !r.isCanceled ? "text-rose-600" : "text-emerald-700"}">${r.confirmed}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-slate-700">${r.unconfirmed}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-slate-700">${r.rejected}</td>
+            <td class="py-2.5 px-3 text-center">${badgeCheck(r.seminar)}</td>
+            <td class="py-2.5 px-3 text-center">${badgeCheck(r.flightBooked)}</td>
+            <td class="py-2.5 px-3 text-center">${badgeCheck(r.roomBooked)}</td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">${linkCell}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderOfficeStats() {
+      const selectedOffice = document.getElementById("statsOfficeSelect").value;
+      const checkedMetrics = new Set(
+        [...document.querySelectorAll("#metricCheckboxes input:checked")].map(el => el.value)
+      );
+
+      const offices = selectedOffice === "ALL"
+        ? Object.keys(OFFICE_TARGETS)
+        : [selectedOffice];
+
+      const cols = [
+        { key: "office", label: "Invited by", align: "left" },
+        { key: "invited", label: "Invited Buyers", align: "right" },
+        { key: "target", label: "Target", align: "right" },
+        { key: "progress", label: "Progress", align: "left" }
+      ];
+      if (checkedMetrics.has("status")) cols.push({ key: "statusBreakdown", label: "Status (On-site / Online / Canceled)", align: "left" });
+      if (checkedMetrics.has("undone")) cols.push({ key: "undone", label: "Undone with Approval (< 5)", align: "right" });
+      if (checkedMetrics.has("ableTicket")) cols.push({ key: "ableTicket", label: "Able to Book a Ticket (≥ 5)", align: "right" });
+      if (checkedMetrics.has("flightBooked")) cols.push({ key: "flightBooked", label: "Flight Booked", align: "right" });
+      if (checkedMetrics.has("roomBooked")) cols.push({ key: "roomBooked", label: "Room Booked", align: "right" });
+
+      document.getElementById("statsHead").innerHTML = `<tr>` + cols.map(c =>
+        `<th class="py-2.5 px-3 font-bold whitespace-nowrap ${c.align === "right" ? "text-right" : "text-left"}">${esc(c.label)}</th>`
+      ).join("") + `</tr>`;
+
+      document.getElementById("statsBody").innerHTML = offices.map(office => {
+        const rows = records.filter(r => r.office === office);
+        const invited = rows.length;
+        const target = OFFICE_TARGETS[office] || 0;
+        const pctRaw = target ? Math.round((invited / target) * 100) : 0;
+        const pctBar = Math.min(100, pctRaw);
+        const barColor = pctRaw >= 100 ? "bg-emerald-500" : (pctRaw >= 60 ? "bg-blue-600" : "bg-amber-500");
+
+        const onsite = rows.filter(r => r.status === "On-site").length;
+        const online = rows.filter(r => r.status === "Online").length;
+        const canceled = rows.filter(r => r.status === "Canceled").length;
+        const undone = rows.filter(r => r.isUndone).length;
+        const ableTicket = rows.filter(r => r.isAbleTicket).length;
+        const flightBooked = rows.filter(r => !r.isCanceled && r.flightBooked).length;
+        const roomBooked = rows.filter(r => !r.isCanceled && r.roomBooked).length;
+
+        const cells = cols.map(c => {
+          if (c.key === "office") return `<td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">${esc(office)}</td>`;
+          if (c.key === "invited") return `<td class="py-2.5 px-3 text-right font-bold text-slate-900">${invited}</td>`;
+          if (c.key === "target") return `<td class="py-2.5 px-3 text-right text-slate-500">${target}</td>`;
+          if (c.key === "progress") {
+            return `
+              <td class="py-2.5 px-3 min-w-[160px]">
+                <div class="flex items-center gap-2">
+                  <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                    <div class="${barColor} h-2 rounded-full" style="width:${pctBar}%"></div>
+                  </div>
+                  <span class="text-xs font-semibold text-slate-600 w-10 text-right">${pctRaw}%</span>
+                </div>
+              </td>
+            `;
+          }
+          if (c.key === "statusBreakdown") {
+            return `<td class="py-2.5 px-3 text-xs whitespace-nowrap">On-site: <b>${onsite}</b> · Online: <b>${online}</b> · Canceled: <b class="text-rose-600">${canceled}</b></td>`;
+          }
+          if (c.key === "undone") return `<td class="py-2.5 px-3 text-right font-mono font-semibold text-amber-600">${undone}</td>`;
+          if (c.key === "ableTicket") return `<td class="py-2.5 px-3 text-right font-mono font-semibold text-emerald-700">${ableTicket}</td>`;
+          if (c.key === "flightBooked") return `<td class="py-2.5 px-3 text-right font-mono font-semibold text-slate-800">${flightBooked}</td>`;
+          if (c.key === "roomBooked") return `<td class="py-2.5 px-3 text-right font-mono font-semibold text-blue-800">${roomBooked}</td>`;
+          return "";
+        });
+
+        return `<tr class="hover:bg-slate-50">${cells.join("")}</tr>`;
+      }).join("");
+    }
+
+    async function loadData() {
+      if (isSyncing) return;
+      isSyncing = true;
+      document.getElementById("syncIcon").className = "spin";
+      const banner = document.getElementById("statusBanner");
+      banner.classList.add("hidden");
+
+      try {
+        const sep = GOOGLE_SHEET_CSV_URL.includes("?") ? "&" : "?";
+        const url = `${GOOGLE_SHEET_CSV_URL}${sep}_cb=${Date.now()}&_r=${Math.random().toString(36).slice(2, 8)}`;
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        records = mapRows(parseCSV(await res.text()));
+        renderKPIs();
+        renderTable();
+        renderOfficeStats();
+        document.getElementById("syncMeta").textContent = `Last synced ${new Date().toLocaleTimeString("en-US", { hour12: false })}`;
+      } catch (_) {
+        banner.textContent = "Unable to load Google Sheets CSV yet. Please check your published CSV URL or click Sync Now.";
+        banner.classList.remove("hidden");
+      } finally {
+        isSyncing = false;
+        document.getElementById("syncIcon").className = "";
+      }
+    }
+
+    renderKPIs();
+    renderTable();
+    renderOfficeStats();
+    loadData();
+  </script>
+</body>
+</html>
