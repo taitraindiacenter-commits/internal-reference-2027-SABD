@@ -210,10 +210,10 @@
       </div>
 
       <!-- Progress Calculation Explanation -->
-      <div class="rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs text-slate-700 leading-relaxed">
-        <span class="font-bold text-blue-950">Progress Calculation:</span>
-        Progress (%) = <span class="font-semibold">Room Booked (Accommodation Confirmed = Yes, excluding Canceled)</span> &divide; <span class="font-semibold">Active Invited Buyers (excluding Canceled)</span> &times; 100%.
-        Displays <span class="font-semibold">0.0%</span> when active invited buyers = 0. No CSV changes required.
+      <div class="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-xs text-slate-700 leading-relaxed space-y-1">
+        <div><span class="font-bold text-blue-950">1. Active vs. Target (%):</span> Active Invited Buyers (excluding Canceled) &divide; Target &times; 100%.</div>
+        <div><span class="font-bold text-blue-950">2. Confirmed (Room + Online) (%):</span> (Accommodation Confirmed = Yes <span class="underline">or</span> Status = Online, excluding Canceled) &divide; Active Invited Buyers (excluding Canceled) &times; 100%.</div>
+        <div class="text-slate-500">Displays <span class="font-semibold">0.0%</span> when the denominator is 0. No CSV changes required.</div>
       </div>
 
       <!-- Multi-select Metric Checkboxes -->
@@ -242,7 +242,7 @@
 
       <!-- Office Breakdown Table -->
       <div class="overflow-x-auto border border-slate-200 rounded-xl">
-        <table class="w-full text-sm text-left border-collapse min-w-[880px]">
+        <table class="w-full text-sm text-left border-collapse min-w-[1080px]">
           <thead id="statsHead" class="bg-slate-50 text-slate-700 border-b border-slate-200 text-xs"></thead>
           <tbody id="statsBody" class="divide-y divide-slate-100"></tbody>
         </table>
@@ -378,12 +378,18 @@
       return out;
     }
 
-    function calcOfficeProgress(rows, officeName) {
+    function calcOfficeProgress(rows, officeName, target) {
       const activeRows = rows.filter(r => r.office === officeName && !r.isCanceled);
-      const roomConfirmed = activeRows.filter(r => r.roomBooked).length;
       const activeTotal = activeRows.length;
-      const pctRaw = activeTotal > 0 ? Math.round((roomConfirmed / activeTotal) * 1000) / 10 : 0;
-      return { roomConfirmed, activeTotal, pctRaw };
+
+      // 1. Active vs. Target (%)
+      const activePct = target > 0 ? Math.round((activeTotal / target) * 1000) / 10 : 0;
+
+      // 2. Confirmed (Accommodation Confirmed = Yes OR Status = Online) / Active (%)
+      const roomPlusOnline = activeRows.filter(r => r.roomBooked || r.status === "Online").length;
+      const roomOnlinePct = activeTotal > 0 ? Math.round((roomPlusOnline / activeTotal) * 1000) / 10 : 0;
+
+      return { activeTotal, activePct, roomPlusOnline, roomOnlinePct };
     }
 
     function renderKPIs() {
@@ -511,7 +517,8 @@
         { key: "office", label: "Invited by", align: "left" },
         { key: "activeInvited", label: "Active Invited (Excl. Canceled)", align: "right" },
         { key: "target", label: "Target", align: "right" },
-        { key: "progress", label: "Progress (Room / Active)", align: "left" }
+        { key: "activeProgress", label: "Active vs. Target (%)", align: "left" },
+        { key: "roomOnlineProgress", label: "Confirmed: Room + Online / Active (%)", align: "left" }
       ];
       if (checkedMetrics.has("status")) cols.push({ key: "statusBreakdown", label: "Status (On-site / Online / Canceled)", align: "left" });
       if (checkedMetrics.has("undone")) cols.push({ key: "undone", label: "Undone with Approval (< 5)", align: "right" });
@@ -526,9 +533,13 @@
       document.getElementById("statsBody").innerHTML = offices.map(office => {
         const rows = records.filter(r => r.office === office);
         const target = OFFICE_TARGETS[office] || 0;
-        const { roomConfirmed, activeTotal, pctRaw } = calcOfficeProgress(records, office);
-        const pctBar = Math.min(100, pctRaw);
-        const barColor = pctRaw >= 100 ? "bg-emerald-500" : (pctRaw >= 60 ? "bg-blue-600" : "bg-amber-500");
+        const { activeTotal, activePct, roomPlusOnline, roomOnlinePct } = calcOfficeProgress(records, office, target);
+
+        const activeBarWidth = Math.min(100, activePct);
+        const activeBarColor = activePct >= 100 ? "bg-emerald-500" : (activePct >= 60 ? "bg-blue-600" : "bg-amber-500");
+
+        const roBarWidth = Math.min(100, roomOnlinePct);
+        const roBarColor = roomOnlinePct >= 100 ? "bg-emerald-500" : (roomOnlinePct >= 60 ? "bg-indigo-600" : "bg-amber-500");
 
         const onsite = rows.filter(r => r.status === "On-site").length;
         const online = rows.filter(r => r.status === "Online").length;
@@ -542,14 +553,26 @@
           if (c.key === "office") return `<td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">${esc(office)}</td>`;
           if (c.key === "activeInvited") return `<td class="py-2.5 px-3 text-right font-bold text-slate-900">${activeTotal}</td>`;
           if (c.key === "target") return `<td class="py-2.5 px-3 text-right text-slate-500">${target}</td>`;
-          if (c.key === "progress") {
+          if (c.key === "activeProgress") {
             return `
-              <td class="py-2.5 px-3 min-w-[200px]">
+              <td class="py-2.5 px-3 min-w-[190px]">
                 <div class="flex items-center gap-2">
                   <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
-                    <div class="${barColor} h-2 rounded-full" style="width:${pctBar}%"></div>
+                    <div class="${activeBarColor} h-2 rounded-full" style="width:${activeBarWidth}%"></div>
                   </div>
-                  <span class="text-xs font-semibold text-slate-700 whitespace-nowrap">${pctRaw.toFixed(1)}% (${roomConfirmed}/${activeTotal})</span>
+                  <span class="text-xs font-semibold text-slate-700 whitespace-nowrap">${activePct.toFixed(1)}% (${activeTotal}/${target})</span>
+                </div>
+              </td>
+            `;
+          }
+          if (c.key === "roomOnlineProgress") {
+            return `
+              <td class="py-2.5 px-3 min-w-[210px]">
+                <div class="flex items-center gap-2">
+                  <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                    <div class="${roBarColor} h-2 rounded-full" style="width:${roBarWidth}%"></div>
+                  </div>
+                  <span class="text-xs font-semibold text-slate-700 whitespace-nowrap">${roomOnlinePct.toFixed(1)}% (${roomPlusOnline}/${activeTotal})</span>
                 </div>
               </td>
             `;
