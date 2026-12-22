@@ -93,7 +93,7 @@
       </div>
 
       <div class="overflow-x-auto max-h-[65vh] border border-slate-200 rounded-xl">
-        <table class="w-full text-sm text-left border-separate border-spacing-0 min-w-[1260px]">
+        <table class="w-full text-sm text-left border-separate border-spacing-0 min-w-[1440px]">
           <thead>
             <!-- Column Headers -->
             <tr class="bg-slate-100 text-slate-800 text-xs">
@@ -107,6 +107,7 @@
               <th class="sticky top-0 z-20 bg-slate-100 py-3 px-3 border-b border-slate-300 font-bold whitespace-nowrap text-center">Flight Booked</th>
               <th class="sticky top-0 z-20 bg-slate-100 py-3 px-3 border-b border-slate-300 font-bold whitespace-nowrap text-center">Accommodation Confirmed</th>
               <th class="sticky top-0 z-20 bg-slate-100 py-3 px-3 border-b border-slate-300 font-bold whitespace-nowrap text-center">Online Meeting Link</th>
+              <th class="sticky top-0 z-20 bg-slate-100 py-3 px-3 border-b border-slate-300 font-bold whitespace-nowrap">Notes</th>
             </tr>
             <!-- Per-Column Filter Row -->
             <tr class="bg-slate-50 text-xs">
@@ -179,6 +180,9 @@
                   <option value="has">Has Link</option>
                   <option value="none">No Link</option>
                 </select>
+              </th>
+              <th class="sticky top-[41px] z-10 bg-slate-50 p-2 border-b border-slate-200">
+                <input id="colFilterNotes" type="text" oninput="renderTable()" placeholder="Filter notes..." class="w-full border border-slate-300 rounded px-2 py-1 text-xs bg-white font-normal" />
               </th>
             </tr>
           </thead>
@@ -335,7 +339,8 @@
         seminar:       findCol(["seminarbuyer", "seminar"], 6),
         flightBooked:  findCol(["flightbooked", "flight"], 7),
         roomBooked:    findCol(["accommodationconfirmed", "roombooked", "accommodation"], 8),
-        onlineLink:    findCol(["onlinemeetinglink", "onlinelink", "meetinglink"], 9)
+        onlineLink:    findCol(["onlinemeetinglink", "onlinelink", "meetinglink"], 9),
+        notes:         findCol(["notes", "note", "remark", "remarks", "備註"], 10)
       };
 
       const out = [];
@@ -353,6 +358,7 @@
         const flightBooked = col.flightBooked >= 0 ? isChecked(r[col.flightBooked]) : false;
         const roomBooked = col.roomBooked >= 0 ? isChecked(r[col.roomBooked]) : false;
         const onlineLink = col.onlineLink >= 0 ? String(r[col.onlineLink] || "").trim() : "";
+        const notes = col.notes >= 0 ? String(r[col.notes] || "").trim() : "";
 
         const isCanceled = status === "Canceled";
         const isUndone = !isCanceled && confirmed < 5;
@@ -360,7 +366,7 @@
 
         out.push({
           company, status, office, confirmed, unconfirmed, rejected,
-          seminar, flightBooked, roomBooked, onlineLink,
+          seminar, flightBooked, roomBooked, onlineLink, notes,
           isCanceled, isUndone, isAbleTicket
         });
       }
@@ -394,6 +400,7 @@
       document.getElementById("colFilterFlight").value = "";
       document.getElementById("colFilterRoom").value = "";
       document.getElementById("colFilterLink").value = "";
+      document.getElementById("colFilterNotes").value = "";
       renderTable();
     }
 
@@ -408,6 +415,7 @@
       const fFlight = document.getElementById("colFilterFlight").value;
       const fRoom = document.getElementById("colFilterRoom").value;
       const fLink = document.getElementById("colFilterLink").value;
+      const fNotes = (document.getElementById("colFilterNotes").value || "").trim().toLowerCase();
 
       const filtered = records.filter(r => {
         if (fCompany && !r.company.toLowerCase().includes(fCompany)) return false;
@@ -428,6 +436,7 @@
         const safeUrl = safeHttpUrl(r.onlineLink);
         if (fLink === "has" && !safeUrl) return false;
         if (fLink === "none" && safeUrl) return false;
+        if (fNotes && !r.notes.toLowerCase().includes(fNotes)) return false;
         return true;
       });
 
@@ -435,7 +444,7 @@
 
       const tbody = document.getElementById("buyerTableBody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="10" class="py-10 text-center text-slate-400">No matching buyers found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="11" class="py-10 text-center text-slate-400">No matching buyers found.</td></tr>`;
         return;
       }
 
@@ -469,6 +478,7 @@
             <td class="py-2.5 px-3 text-center">${badgeCheck(r.flightBooked)}</td>
             <td class="py-2.5 px-3 text-center">${badgeCheck(r.roomBooked)}</td>
             <td class="py-2.5 px-3 text-center whitespace-nowrap">${linkCell}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-600 min-w-[180px]">${esc(r.notes || "—")}</td>
           </tr>
         `;
       }).join("");
