@@ -24,7 +24,7 @@
         <div class="w-9 h-9 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center font-bold text-sm flex-shrink-0">SA</div>
         <div>
           <h1 class="font-bold text-base sm:text-lg leading-tight">2027 South Asia Business Day Buyer Dashboard</h1>
-          <p class="text-xs text-slate-400">Buyer Recruitment, Approval &amp; Logistics Tracker (Google Sheets CSV)</p>
+          <p class="text-xs text-slate-400">Buyer Recruitment, Verification, Approval &amp; Logistics Tracker (Google Sheets CSV)</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -44,33 +44,50 @@
 
     <div id="statusBanner" class="hidden rounded-xl px-4 py-2.5 text-xs border bg-rose-50 border-rose-300 text-rose-900"></div>
 
-    <!-- Section 1: KPI Dashboard -->
+    <!-- Section 1: KPI Dashboard (8 cards in process order) -->
     <section aria-label="KPI Summary">
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <div class="text-xs font-semibold text-slate-500">Total Invited Buyers(Listed on iSourcing)</div>
-          <div id="kpiTotal" class="text-3xl font-bold text-slate-900 mt-1">0</div>
-          <div id="kpiTargetNote" class="text-xs text-slate-500 mt-1">Target: 70</div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+        <!-- Pipeline Stage 1–3 -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+          <div class="text-[11px] font-semibold text-slate-500 leading-snug">Registered Buyers<br/><span class="text-slate-400 font-normal">(報回買主)</span></div>
+          <div id="kpiRegistered" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">All submitted</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-amber-200 shadow-sm">
-          <div class="text-xs font-semibold text-amber-700">Undone with Approval</div>
-          <div id="kpiUndone" class="text-3xl font-bold text-amber-600 mt-1">0</div>
-          <div class="text-xs text-slate-500 mt-1">Confirmed &lt; 5</div>
+        <div class="bg-white rounded-2xl p-3.5 border border-sky-200 shadow-sm">
+          <div class="text-[11px] font-semibold text-sky-700 leading-snug">Verifying<br/><span class="text-sky-600/80 font-normal">(審核中)</span></div>
+          <div id="kpiVerifying" class="text-2xl font-bold text-sky-700 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Under review</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-sm">
-          <div class="text-xs font-semibold text-emerald-700">Able to Book a Ticket</div>
-          <div id="kpiAbleTicket" class="text-3xl font-bold text-emerald-700 mt-1">0</div>
-          <div class="text-xs text-slate-500 mt-1">Confirmed &ge; 5</div>
+        <div class="bg-white rounded-2xl p-3.5 border border-orange-200 shadow-sm">
+          <div class="text-[11px] font-semibold text-orange-700 leading-snug">Verification on Holding<br/><span class="text-orange-600/80 font-normal">(補件中)</span></div>
+          <div id="kpiHolding" class="text-2xl font-bold text-orange-600 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Pending docs</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-blue-200 shadow-sm">
-          <div class="text-xs font-semibold text-blue-700">Room Booked</div>
-          <div id="kpiRoomBooked" class="text-3xl font-bold text-blue-800 mt-1">0</div>
-          <div class="text-xs text-slate-500 mt-1">Accommodation confirmed</div>
+        <!-- Existing 5 KPIs -->
+        <div class="bg-white rounded-2xl p-3.5 border border-indigo-200 shadow-sm">
+          <div class="text-[11px] font-semibold text-indigo-700 leading-snug">Total Invited Buyers<br/><span class="text-slate-400 font-normal">(Listed on iSourcing)</span></div>
+          <div id="kpiTotal" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+          <div id="kpiTargetNote" class="text-[11px] text-slate-500 mt-0.5">Target: 70</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-rose-200 shadow-sm col-span-2 sm:col-span-1">
-          <div class="text-xs font-semibold text-rose-700">Canceled</div>
-          <div id="kpiCanceled" class="text-3xl font-bold text-rose-600 mt-1">0</div>
-          <div class="text-xs text-slate-500 mt-1">Status: Canceled</div>
+        <div class="bg-white rounded-2xl p-3.5 border border-amber-200 shadow-sm">
+          <div class="text-[11px] font-semibold text-amber-700 leading-snug">Undone with Approval</div>
+          <div id="kpiUndone" class="text-2xl font-bold text-amber-600 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Confirmed &lt; 5</div>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-emerald-200 shadow-sm">
+          <div class="text-[11px] font-semibold text-emerald-700 leading-snug">Able to Book a Ticket</div>
+          <div id="kpiAbleTicket" class="text-2xl font-bold text-emerald-700 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Confirmed &ge; 5</div>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-blue-200 shadow-sm">
+          <div class="text-[11px] font-semibold text-blue-700 leading-snug">Room Booked</div>
+          <div id="kpiRoomBooked" class="text-2xl font-bold text-blue-800 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Accommodation confirmed</div>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-rose-200 shadow-sm">
+          <div class="text-[11px] font-semibold text-rose-700 leading-snug">Canceled</div>
+          <div id="kpiCanceled" class="text-2xl font-bold text-rose-600 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Status: Canceled</div>
         </div>
       </div>
     </section>
@@ -81,10 +98,14 @@
         <div>
           <h2 class="text-base font-bold text-slate-900">Buyer List</h2>
           <p class="text-xs text-slate-500 mt-0.5">
-            Each row is one buyer. Red company names indicate <span class="text-rose-600 font-semibold">Meetings Confirmed &lt; 5</span> (non-canceled).
+            Each row is one buyer. Red company names indicate <span class="text-rose-600 font-semibold">Meetings Confirmed &lt; 5</span> (non-canceled, listed on iSourcing).
           </p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Stage quick counts & filter badges -->
+          <span id="badgeRegistered" class="text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-full">Registered: 0</span>
+          <span id="badgeVerifying" class="text-[11px] font-semibold text-sky-800 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-full">Verifying: 0</span>
+          <span id="badgeHolding" class="text-[11px] font-semibold text-orange-800 bg-orange-50 border border-orange-200 px-2.5 py-1 rounded-full">Holding: 0</span>
           <span id="filteredCount" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full">0 buyers</span>
           <button type="button" onclick="clearTableFilters()" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50">
             Clear Column Filters
@@ -93,12 +114,15 @@
       </div>
 
       <div class="overflow-x-auto max-h-[65vh] border border-slate-200 rounded-xl">
-        <table class="w-full text-sm text-left border-separate border-spacing-0 min-w-[1440px]">
+        <table class="w-full text-sm text-left border-separate border-spacing-0 min-w-[1780px]">
           <thead>
             <tr class="bg-slate-100 text-slate-800 text-xs">
               <th class="sticky top-0 z-20 bg-slate-100 py-3 px-3 border-b border-slate-300 font-bold whitespace-nowrap">Buyer Company Name</th>
               <th class="sticky top-0 z-20 bg-slate-100 py-3 px-3 border-b border-slate-300 font-bold whitespace-nowrap text-center">Status</th>
               <th class="sticky top-0 z-20 bg-slate-100 py-3 px-3 border-b border-slate-300 font-bold whitespace-nowrap">Invited by</th>
+              <th class="sticky top-0 z-20 bg-slate-100 py-3 px-3 border-b border-slate-300 font-bold whitespace-nowrap text-center">Buyer Type</th>
+              <th class="sticky top-0 z-20 bg-slate-100 py-3 px-3 border-b border-slate-300 font-bold whitespace-nowrap text-right">Annual Revenue (M USD)</th>
+              <th class="sticky top-0 z-20 bg-slate-100 py-3 px-3 border-b border-slate-300 font-bold whitespace-nowrap text-center">Revenue Bracket</th>
               <th class="sticky top-0 z-20 bg-slate-100 py-3 px-3 border-b border-slate-300 font-bold whitespace-nowrap text-right">Meetings Confirmed</th>
               <th class="sticky top-0 z-20 bg-slate-100 py-3 px-3 border-b border-slate-300 font-bold whitespace-nowrap text-right">Meetings Unconfirmed</th>
               <th class="sticky top-0 z-20 bg-slate-100 py-3 px-3 border-b border-slate-300 font-bold whitespace-nowrap text-right">Meetings Rejected</th>
@@ -115,6 +139,8 @@
               <th class="sticky top-[41px] z-10 bg-slate-50 p-2 border-b border-slate-200">
                 <select id="colFilterStatus" onchange="renderTable()" class="w-full border border-slate-300 rounded px-1.5 py-1 text-xs bg-white font-normal">
                   <option value="">All</option>
+                  <option value="Verifying">Verifying (審核中)</option>
+                  <option value="Verification on Holding">Verification on Holding (補件中)</option>
                   <option value="On-site">On-site</option>
                   <option value="Online">Online</option>
                   <option value="Canceled">Canceled</option>
@@ -129,6 +155,27 @@
                   <option value="TTC Dhaka">TTC Dhaka</option>
                   <option value="TTC Tehran">TTC Tehran</option>
                   <option value="Unassigned">Unassigned</option>
+                </select>
+              </th>
+              <th class="sticky top-[41px] z-10 bg-slate-50 p-2 border-b border-slate-200">
+                <select id="colFilterBuyerType" onchange="renderTable()" class="w-full border border-slate-300 rounded px-1.5 py-1 text-xs bg-white font-normal">
+                  <option value="">All</option>
+                  <option value="New Buyer">New Buyer</option>
+                  <option value="Old Buyer">Old Buyer</option>
+                </select>
+              </th>
+              <th class="sticky top-[41px] z-10 bg-slate-50 p-2 border-b border-slate-200">
+                <input id="colFilterRevNum" type="number" step="0.1" oninput="renderTable()" placeholder="Min M USD..." class="w-full border border-slate-300 rounded px-2 py-1 text-xs bg-white font-normal" />
+              </th>
+              <th class="sticky top-[41px] z-10 bg-slate-50 p-2 border-b border-slate-200">
+                <select id="colFilterRevBracket" onchange="renderTable()" class="w-full border border-slate-300 rounded px-1.5 py-1 text-xs bg-white font-normal">
+                  <option value="">All Brackets</option>
+                  <option value="<5M">&lt; 5 million USD</option>
+                  <option value="5-10M">5–10 million USD</option>
+                  <option value="10-50M">10–50 million USD</option>
+                  <option value="50-100M">50–100 million USD</option>
+                  <option value=">100M">&ge; 100 million USD</option>
+                  <option value="Unspecified">Unspecified</option>
                 </select>
               </th>
               <th class="sticky top-[41px] z-10 bg-slate-50 p-2 border-b border-slate-200">
@@ -213,16 +260,28 @@
 
       <!-- Progress Calculation Explanation -->
       <div class="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-xs text-slate-700 leading-relaxed space-y-1">
-        <div><span class="font-bold text-blue-950">1. Active vs. Target (%):</span> Active Invited Buyers (excluding Canceled) &divide; Target &times; 100%.</div>
-        <div><span class="font-bold text-blue-950">2. Confirmed (Room + Online) (%):</span> (Accommodation Confirmed = Yes <span class="underline">or</span> Status = Online, excluding Canceled) &divide; Active Invited Buyers (excluding Canceled) &times; 100%.</div>
-        <div class="text-slate-500">Displays <span class="font-semibold">0.0%</span> when the denominator is 0. No CSV changes required.</div>
+        <div><span class="font-bold text-blue-950">1. Active vs. Target (%):</span> Active iSourcing Buyers (On-site / Online, excluding Canceled, Verifying, Holding) &divide; Target &times; 100%.</div>
+        <div><span class="font-bold text-blue-950">2. Confirmed (Room + Online) (%):</span> (Accommodation Confirmed = Yes <span class="underline">or</span> Status = Online, among Active iSourcing Buyers) &divide; Active iSourcing Buyers &times; 100%.</div>
+        <div class="text-slate-500">Revenue brackets count <span class="font-semibold">listed on iSourcing</span> buyers only (On-site / Online, excluding Canceled, Verifying, Holding).</div>
       </div>
 
       <!-- Multi-select Metric Checkboxes -->
       <div id="metricCheckboxes" class="flex flex-wrap gap-2">
         <label class="metric-chip inline-flex items-center cursor-pointer select-none">
+          <input type="checkbox" value="pipeline" class="sr-only" checked onchange="renderOfficeStats()" />
+          <span class="px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-300 bg-white text-slate-700 transition">Registered / Verifying / Holding</span>
+        </label>
+        <label class="metric-chip inline-flex items-center cursor-pointer select-none">
           <input type="checkbox" value="status" class="sr-only" checked onchange="renderOfficeStats()" />
           <span class="px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-300 bg-white text-slate-700 transition">Status</span>
+        </label>
+        <label class="metric-chip inline-flex items-center cursor-pointer select-none">
+          <input type="checkbox" value="buyerType" class="sr-only" checked onchange="renderOfficeStats()" />
+          <span class="px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-300 bg-white text-slate-700 transition">New / Old Buyer</span>
+        </label>
+        <label class="metric-chip inline-flex items-center cursor-pointer select-none">
+          <input type="checkbox" value="revenue" class="sr-only" checked onchange="renderOfficeStats()" />
+          <span class="px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-300 bg-white text-slate-700 transition">Annual Revenue Brackets</span>
         </label>
         <label class="metric-chip inline-flex items-center cursor-pointer select-none">
           <input type="checkbox" value="undone" class="sr-only" checked onchange="renderOfficeStats()" />
@@ -244,7 +303,7 @@
 
       <!-- Office Breakdown Table -->
       <div class="overflow-x-auto border border-slate-200 rounded-xl">
-        <table class="w-full text-sm text-left border-collapse min-w-[1080px]">
+        <table class="w-full text-sm text-left border-collapse min-w-[1280px]">
           <thead id="statsHead" class="bg-slate-50 text-slate-700 border-b border-slate-200 text-xs"></thead>
           <tbody id="statsBody" class="divide-y divide-slate-100"></tbody>
         </table>
@@ -271,7 +330,13 @@
     const norm = (s) => String(s || "").toLowerCase().replace(/[\s ]+/g, "").replace(/[.,()（）\-_/&]/g, "");
     const esc = (s) => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     const toNum = (v) => {
-      const n = Number(String(v || "").replace(/[^\d.-]/g, ""));
+      const cleaned = String(v || "").replace(/[^\d.-]/g, "");
+      if (cleaned === "" || cleaned === "-" || cleaned === ".") return NaN;
+      const n = Number(cleaned);
+      return Number.isFinite(n) ? n : NaN;
+    };
+    const toInt = (v) => {
+      const n = toNum(v);
       return Number.isFinite(n) ? n : 0;
     };
     const isChecked = (v) => /^(yes|y|true|1|checked|ok|confirmed|是|已確認|v|✓|✔)$/i.test(String(v || "").trim());
@@ -301,9 +366,40 @@
     function normalizeStatus(raw) {
       const s = String(raw || "").trim();
       if (/cancel/i.test(s)) return "Canceled";
+      if (/hold|補件|pending\s*doc/i.test(s)) return "Verification on Holding";
+      if (/verif|審核/i.test(s)) return "Verifying";
       if (/online|virtual/i.test(s)) return "Online";
       if (/on[\s-]?site|in[\s-]?person/i.test(s)) return "On-site";
       return s || "On-site";
+    }
+
+    function normalizeBuyerType(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      if (/new|新/i.test(s)) return "New Buyer";
+      if (/old|existing|return|舊|既有/i.test(s)) return "Old Buyer";
+      return s;
+    }
+
+    function getRevenueBracket(revNum) {
+      if (!Number.isFinite(revNum)) return "Unspecified";
+      if (revNum < 5) return "<5M";
+      if (revNum < 10) return "5-10M";
+      if (revNum < 50) return "10-50M";
+      if (revNum < 100) return "50-100M";
+      return ">100M";
+    }
+
+    function formatRevBracketLabel(code) {
+      const map = {
+        "<5M": "< 5M USD",
+        "5-10M": "5–10M USD",
+        "10-50M": "10–50M USD",
+        "50-100M": "50–100M USD",
+        ">100M": "≥ 100M USD",
+        "Unspecified": "—"
+      };
+      return map[code] || "—";
     }
 
     function parseCSV(text) {
@@ -330,15 +426,14 @@
     function mapRows(rows) {
       if (!rows || rows.length < 2) return [];
       const headers = rows[0].map(h => norm(h));
-      // 優先精準比對（避免 "unconfirmed" 誤命中 "confirmed" 等子字串衝突）
+      // 優先精準比對，再做排除衝突關鍵字的子字串比對
+      // 注意：故意不讀取「產品中文 / 產品英文」，保留於後台 CSV 而不接至前台
       const findCol = (aliases, fallback = -1, exclude = []) => {
         const normAliases = aliases.map(a => norm(a));
         const normExclude = exclude.map(e => norm(e));
-        // 1. 精準比對
         for (let i = 0; i < headers.length; i++) {
           if (normAliases.includes(headers[i])) return i;
         }
-        // 2. 子字串比對（排除衝突關鍵字）
         for (let i = 0; i < headers.length; i++) {
           if (normExclude.some(ex => headers[i].includes(ex))) continue;
           if (normAliases.some(a => headers[i].includes(a))) return i;
@@ -347,17 +442,19 @@
       };
 
       const col = {
-        company:       findCol(["buyercompanyname", "companyname", "company"], 0),
+        company:       findCol(["buyercompanyname", "buyercompany", "companyname", "company"], 0),
         status:        findCol(["status", "buyerstatus"], 1),
         office:        findCol(["invitedby", "office"], 2),
-        unconfirmed:   findCol(["meetingsunconfirmed", "unconfirmed", "pending"], 4),
-        confirmed:     findCol(["meetingsconfirmed", "confirmed"], 3, ["unconfirmed", "accommodation", "room"]),
-        rejected:      findCol(["meetingsrejected", "rejected", "rejectedcount"], 5),
-        seminar:       findCol(["seminarbuyer", "seminar"], 6),
-        flightBooked:  findCol(["flightbooked", "flight"], 7),
-        roomBooked:    findCol(["accommodationconfirmed", "roombooked", "accommodation"], 8),
-        onlineLink:    findCol(["onlinemeetinglink", "onlinelink", "meetinglink"], 9),
-        notes:         findCol(["notes", "note", "remark", "remarks", "備註"], 10)
+        unconfirmed:   findCol(["meetingsunconfirmed", "pendingcount", "unconfirmed", "pending"], -1),
+        confirmed:     findCol(["meetingsconfirmed", "approvedcount", "confirmed"], -1, ["unconfirmed", "accommodation", "room"]),
+        rejected:      findCol(["meetingsrejected", "rejectedcount", "rejected"], -1),
+        seminar:       findCol(["seminarbuyer", "seminar"], -1),
+        flightBooked:  findCol(["flightbooked", "flight"], -1),
+        roomBooked:    findCol(["accommodationconfirmed", "roombooked", "accommodation"], -1),
+        onlineLink:    findCol(["onlinemeetinglink", "onlinelink", "meetinglink"], -1),
+        notes:         findCol(["notes", "note", "remark", "remarks", "備註"], -1),
+        revenue:       findCol(["annualrevenue", "annualrevenuemusd", "revenue", "年營業額"], -1),
+        buyerType:     findCol(["buyertype", "newoldbuyer", "newbuyeroldbuyer", "買主類型", "新舊買主"], -1)
       };
 
       const out = [];
@@ -368,30 +465,37 @@
 
         const status = normalizeStatus(col.status >= 0 ? r[col.status] : "");
         const office = normalizeOffice(col.office >= 0 ? r[col.office] : "");
-        const confirmed = col.confirmed >= 0 ? toNum(r[col.confirmed]) : 0;
-        const unconfirmed = col.unconfirmed >= 0 ? toNum(r[col.unconfirmed]) : 0;
-        const rejected = col.rejected >= 0 ? toNum(r[col.rejected]) : 0;
+        const confirmed = col.confirmed >= 0 ? toInt(r[col.confirmed]) : 0;
+        const unconfirmed = col.unconfirmed >= 0 ? toInt(r[col.unconfirmed]) : 0;
+        const rejected = col.rejected >= 0 ? toInt(r[col.rejected]) : 0;
         const seminar = col.seminar >= 0 ? isChecked(r[col.seminar]) : false;
         const flightBooked = col.flightBooked >= 0 ? isChecked(r[col.flightBooked]) : false;
         const roomBooked = col.roomBooked >= 0 ? isChecked(r[col.roomBooked]) : false;
         const onlineLink = col.onlineLink >= 0 ? String(r[col.onlineLink] || "").trim() : "";
         const notes = col.notes >= 0 ? String(r[col.notes] || "").trim() : "";
+        const revenueNum = col.revenue >= 0 ? toNum(r[col.revenue]) : NaN;
+        const revBracket = getRevenueBracket(revenueNum);
+        const buyerType = col.buyerType >= 0 ? normalizeBuyerType(r[col.buyerType]) : "";
 
         const isCanceled = status === "Canceled";
-        const isUndone = !isCanceled && confirmed < 5;
-        const isAbleTicket = !isCanceled && confirmed >= 5;
+        const isVerifying = status === "Verifying";
+        const isHolding = status === "Verification on Holding";
+        const isOnISourcing = status === "On-site" || status === "Online";
+        const isUndone = isOnISourcing && confirmed < 5;
+        const isAbleTicket = isOnISourcing && confirmed >= 5;
 
         out.push({
           company, status, office, confirmed, unconfirmed, rejected,
           seminar, flightBooked, roomBooked, onlineLink, notes,
-          isCanceled, isUndone, isAbleTicket
+          revenueNum, revBracket, buyerType,
+          isCanceled, isVerifying, isHolding, isOnISourcing, isUndone, isAbleTicket
         });
       }
       return out;
     }
 
     function calcOfficeProgress(rows, officeName, target) {
-      const activeRows = rows.filter(r => r.office === officeName && !r.isCanceled);
+      const activeRows = rows.filter(r => r.office === officeName && r.isOnISourcing);
       const activeTotal = activeRows.length;
 
       // 1. Active vs. Target (%)
@@ -405,24 +509,37 @@
     }
 
     function renderKPIs() {
-      const total = records.length;
+      const registered = records.length;
+      const verifying = records.filter(r => r.isVerifying).length;
+      const holding = records.filter(r => r.isHolding).length;
+      const listedISourcing = records.filter(r => r.isOnISourcing || r.isCanceled).length;
       const canceled = records.filter(r => r.isCanceled).length;
       const undone = records.filter(r => r.isUndone).length;
       const ableTicket = records.filter(r => r.isAbleTicket).length;
-      const roomBooked = records.filter(r => !r.isCanceled && r.roomBooked).length;
+      const roomBooked = records.filter(r => r.isOnISourcing && r.roomBooked).length;
 
-      document.getElementById("kpiTotal").textContent = total;
+      document.getElementById("kpiRegistered").textContent = registered;
+      document.getElementById("kpiVerifying").textContent = verifying;
+      document.getElementById("kpiHolding").textContent = holding;
+      document.getElementById("kpiTotal").textContent = listedISourcing;
       document.getElementById("kpiTargetNote").textContent = `Target: ${TOTAL_TARGET}`;
       document.getElementById("kpiUndone").textContent = undone;
       document.getElementById("kpiAbleTicket").textContent = ableTicket;
       document.getElementById("kpiRoomBooked").textContent = roomBooked;
       document.getElementById("kpiCanceled").textContent = canceled;
+
+      document.getElementById("badgeRegistered").textContent = `Registered: ${registered}`;
+      document.getElementById("badgeVerifying").textContent = `Verifying: ${verifying}`;
+      document.getElementById("badgeHolding").textContent = `Holding: ${holding}`;
     }
 
     function clearTableFilters() {
       document.getElementById("colFilterCompany").value = "";
       document.getElementById("colFilterStatus").value = "";
       document.getElementById("colFilterOffice").value = "";
+      document.getElementById("colFilterBuyerType").value = "";
+      document.getElementById("colFilterRevNum").value = "";
+      document.getElementById("colFilterRevBracket").value = "";
       document.getElementById("colFilterConfirmed").value = "";
       document.getElementById("colFilterUnconfirmed").value = "";
       document.getElementById("colFilterRejected").value = "";
@@ -438,6 +555,10 @@
       const fCompany = (document.getElementById("colFilterCompany").value || "").trim().toLowerCase();
       const fStatus = document.getElementById("colFilterStatus").value;
       const fOffice = document.getElementById("colFilterOffice").value;
+      const fBuyerType = document.getElementById("colFilterBuyerType").value;
+      const fRevMinRaw = (document.getElementById("colFilterRevNum").value || "").trim();
+      const fRevMin = fRevMinRaw === "" ? NaN : Number(fRevMinRaw);
+      const fRevBracket = document.getElementById("colFilterRevBracket").value;
       const fConf = document.getElementById("colFilterConfirmed").value;
       const fUnconf = document.getElementById("colFilterUnconfirmed").value;
       const fRej = document.getElementById("colFilterRejected").value;
@@ -451,6 +572,9 @@
         if (fCompany && !r.company.toLowerCase().includes(fCompany)) return false;
         if (fStatus && r.status !== fStatus) return false;
         if (fOffice && r.office !== fOffice) return false;
+        if (fBuyerType && r.buyerType !== fBuyerType) return false;
+        if (Number.isFinite(fRevMin) && !(Number.isFinite(r.revenueNum) && r.revenueNum >= fRevMin)) return false;
+        if (fRevBracket && r.revBracket !== fRevBracket) return false;
         if (fConf === "lt5" && !(r.confirmed < 5)) return false;
         if (fConf === "gte5" && !(r.confirmed >= 5)) return false;
         if (fUnconf === "gt0" && !(r.unconfirmed > 0)) return false;
@@ -474,7 +598,7 @@
 
       const tbody = document.getElementById("buyerTableBody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="11" class="py-10 text-center text-slate-400">No matching buyers found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="14" class="py-10 text-center text-slate-400">No matching buyers found.</td></tr>`;
         return;
       }
 
@@ -485,11 +609,22 @@
       tbody.innerHTML = filtered.map(r => {
         const companyClass = r.isCanceled
           ? "line-through text-slate-400"
-          : (r.confirmed < 5 ? "text-rose-600 font-bold" : "text-slate-900 font-semibold");
+          : (r.isOnISourcing && r.confirmed < 5 ? "text-rose-600 font-bold" : "text-slate-900 font-semibold");
 
-        const statusClass = r.status === "Canceled"
-          ? "bg-rose-100 text-rose-800"
-          : (r.status === "Online" ? "bg-indigo-100 text-indigo-800" : "bg-sky-100 text-sky-800");
+        const statusClass =
+          r.status === "Canceled" ? "bg-rose-100 text-rose-800" :
+          r.status === "Verifying" ? "bg-sky-100 text-sky-800" :
+          r.status === "Verification on Holding" ? "bg-orange-100 text-orange-800" :
+          r.status === "Online" ? "bg-indigo-100 text-indigo-800" :
+          "bg-emerald-100 text-emerald-800";
+
+        const typeBadge = r.buyerType === "New Buyer"
+          ? `<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-800">New Buyer</span>`
+          : (r.buyerType === "Old Buyer"
+            ? `<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">Old Buyer</span>`
+            : `<span class="text-slate-400">—</span>`);
+
+        const revDisplay = Number.isFinite(r.revenueNum) ? r.revenueNum.toLocaleString("en-US", { maximumFractionDigits: 2 }) : "—";
 
         const safeUrl = safeHttpUrl(r.onlineLink);
         const linkCell = safeUrl
@@ -501,7 +636,10 @@
             <td class="py-2.5 px-3 ${companyClass} min-w-[220px]">${esc(r.company)}</td>
             <td class="py-2.5 px-3 text-center whitespace-nowrap"><span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold ${statusClass}">${esc(r.status)}</span></td>
             <td class="py-2.5 px-3 whitespace-nowrap">${esc(r.office)}</td>
-            <td class="py-2.5 px-3 text-right font-mono font-semibold ${r.confirmed < 5 && !r.isCanceled ? "text-rose-600" : "text-emerald-700"}">${r.confirmed}</td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">${typeBadge}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-slate-700 whitespace-nowrap">${revDisplay}</td>
+            <td class="py-2.5 px-3 text-center text-xs whitespace-nowrap">${esc(formatRevBracketLabel(r.revBracket))}</td>
+            <td class="py-2.5 px-3 text-right font-mono font-semibold ${r.confirmed < 5 && r.isOnISourcing ? "text-rose-600" : "text-emerald-700"}">${r.confirmed}</td>
             <td class="py-2.5 px-3 text-right font-mono text-slate-700">${r.unconfirmed}</td>
             <td class="py-2.5 px-3 text-right font-mono text-slate-700">${r.rejected}</td>
             <td class="py-2.5 px-3 text-center">${badgeCheck(r.seminar)}</td>
@@ -526,12 +664,15 @@
 
       const cols = [
         { key: "office", label: "Invited by", align: "left" },
-        { key: "activeInvited", label: "Active Invited (Excl. Canceled)", align: "right" },
+        { key: "activeInvited", label: "Active iSourcing Buyers", align: "right" },
         { key: "target", label: "Target", align: "right" },
         { key: "activeProgress", label: "Active vs. Target (%)", align: "left" },
         { key: "roomOnlineProgress", label: "Confirmed: Room + Online / Active (%)", align: "left" }
       ];
+      if (checkedMetrics.has("pipeline")) cols.push({ key: "pipeline", label: "Registered / Verifying / Holding", align: "left" });
       if (checkedMetrics.has("status")) cols.push({ key: "statusBreakdown", label: "Status (On-site / Online / Canceled)", align: "left" });
+      if (checkedMetrics.has("buyerType")) cols.push({ key: "buyerType", label: "New / Old Buyer", align: "left" });
+      if (checkedMetrics.has("revenue")) cols.push({ key: "revenueBrackets", label: "Revenue Brackets (iSourcing only)", align: "left" });
       if (checkedMetrics.has("undone")) cols.push({ key: "undone", label: "Undone with Approval (< 5)", align: "right" });
       if (checkedMetrics.has("ableTicket")) cols.push({ key: "ableTicket", label: "Able to Book a Ticket (≥ 5)", align: "right" });
       if (checkedMetrics.has("flightBooked")) cols.push({ key: "flightBooked", label: "Flight Booked", align: "right" });
@@ -543,6 +684,7 @@
 
       document.getElementById("statsBody").innerHTML = offices.map(office => {
         const rows = records.filter(r => r.office === office);
+        const iSourcingRows = rows.filter(r => r.isOnISourcing);
         const target = OFFICE_TARGETS[office] || 0;
         const { activeTotal, activePct, roomPlusOnline, roomOnlinePct } = calcOfficeProgress(records, office, target);
 
@@ -552,13 +694,24 @@
         const roBarWidth = Math.min(100, roomOnlinePct);
         const roBarColor = roomOnlinePct >= 100 ? "bg-emerald-500" : (roomOnlinePct >= 60 ? "bg-indigo-600" : "bg-amber-500");
 
+        const registered = rows.length;
+        const verifying = rows.filter(r => r.isVerifying).length;
+        const holding = rows.filter(r => r.isHolding).length;
         const onsite = rows.filter(r => r.status === "On-site").length;
         const online = rows.filter(r => r.status === "Online").length;
         const canceled = rows.filter(r => r.isCanceled).length;
+        const newBuyers = iSourcingRows.filter(r => r.buyerType === "New Buyer").length;
+        const oldBuyers = iSourcingRows.filter(r => r.buyerType === "Old Buyer").length;
         const undone = rows.filter(r => r.isUndone).length;
         const ableTicket = rows.filter(r => r.isAbleTicket).length;
-        const flightBooked = rows.filter(r => !r.isCanceled && r.flightBooked).length;
-        const roomBooked = rows.filter(r => !r.isCanceled && r.roomBooked).length;
+        const flightBooked = iSourcingRows.filter(r => r.flightBooked).length;
+        const roomBooked = iSourcingRows.filter(r => r.roomBooked).length;
+
+        const rLt5 = iSourcingRows.filter(r => r.revBracket === "<5M").length;
+        const r5_10 = iSourcingRows.filter(r => r.revBracket === "5-10M").length;
+        const r10_50 = iSourcingRows.filter(r => r.revBracket === "10-50M").length;
+        const r50_100 = iSourcingRows.filter(r => r.revBracket === "50-100M").length;
+        const rGt100 = iSourcingRows.filter(r => r.revBracket === ">100M").length;
 
         const cells = cols.map(c => {
           if (c.key === "office") return `<td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">${esc(office)}</td>`;
@@ -588,8 +741,17 @@
               </td>
             `;
           }
+          if (c.key === "pipeline") {
+            return `<td class="py-2.5 px-3 text-xs whitespace-nowrap">Reg: <b>${registered}</b> · Verifying: <b class="text-sky-700">${verifying}</b> · Holding: <b class="text-orange-600">${holding}</b></td>`;
+          }
           if (c.key === "statusBreakdown") {
             return `<td class="py-2.5 px-3 text-xs whitespace-nowrap">On-site: <b>${onsite}</b> · Online: <b>${online}</b> · Canceled: <b class="text-rose-600">${canceled}</b></td>`;
+          }
+          if (c.key === "buyerType") {
+            return `<td class="py-2.5 px-3 text-xs whitespace-nowrap">New: <b class="text-purple-700">${newBuyers}</b> · Old: <b>${oldBuyers}</b></td>`;
+          }
+          if (c.key === "revenueBrackets") {
+            return `<td class="py-2.5 px-3 text-[11px] whitespace-nowrap font-mono">&lt;5M:<b>${rLt5}</b> · 5-10M:<b>${r5_10}</b> · 10-50M:<b>${r10_50}</b> · 50-100M:<b>${r50_100}</b> · ≥100M:<b>${rGt100}</b></td>`;
           }
           if (c.key === "undone") return `<td class="py-2.5 px-3 text-right font-mono font-semibold text-amber-600">${undone}</td>`;
           if (c.key === "ableTicket") return `<td class="py-2.5 px-3 text-right font-mono font-semibold text-emerald-700">${ableTicket}</td>`;
